@@ -11,16 +11,55 @@ import pickle
 from blockchain import Blockchain
 import requests
 import socketio
+from flask_mail import Mail, Message
+
+mail = Mail(app)
+
 
 # The package requests is used in the 'hash_user_file' and 'retrieve_from hash' functions to send http post requests.
 # Notice that 'requests' is different than the package 'request'.
 # 'request' package is used in the 'add_file' function for multiple actions.
+#mail = Mail(app)
+def send_hash_email(group, file_hash):
+    recipients = app.config['GROUP_EMAILS'].get(group.lower(), [])
+
+    if not recipients:
+        print("No recipients for group:", group)
+        return
+
+    msg = Message(
+        subject=f"New File Shared ({group.capitalize()})",
+        sender=app.config['MAIL_SENDER'],
+        recipients=recipients
+    )
+
+    msg.body = f"""
+A new document has been shared with your group.
+
+Group: {group.capitalize()}
+File Hash:
+{file_hash}
+
+Use this hash along with the secret key to download the file securely.
+"""
+
+    mail.send(msg)
+    print("Mail sent to:", recipients)
+
+#
 
 sio = socketio.Client() 
 client_ip = app.config['NODE_ADDR']
 connection_status = False
 
 blockchain = Blockchain()
+
+
+#newly created function
+# mail functions
+
+
+
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
@@ -127,6 +166,33 @@ def add_file():
             return render_template('upload.html' , message = message)
         else:
             return render_template('upload.html' , message = "File succesfully uploaded")
+
+# THIS LOGIS IS FOR THE NEW GROUP UPLOAD FEATURE
+@app.route('/group_upload', methods=['POST'])
+def group_upload():
+
+    user_file = request.files['file']
+    group = request.form.get('group')   # student / professor
+    sender = request.form.get('sender_name')
+    file_key = request.form.get('file_key')
+
+    filename = secure_filename(user_file.filename)
+    file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    user_file.save(file_path)
+    append_file_extension(user_file, file_path)
+
+    file_hash = hash_user_file(file_path, file_key)
+    blockchain.add_file(sender, group, file_hash)
+
+    # ✅ send mail
+    send_hash_email(group, file_hash)
+
+    return render_template(
+        'upload.html',
+        message=f"File uploaded & hash sent to {group} group successfully"
+    )
+
+
 
 @app.route('/retrieve_file', methods=['POST'])
 def retrieve_file():

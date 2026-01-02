@@ -204,3 +204,15 @@ Flask
 Blockchain concepts
 
 AES Encryption
+
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'yourgmail@gmail.com'# here use mail to send mail to others
+app.config['MAIL_PASSWORD'] = 'your_app_password'# create 16 digit app password and upload
+app.config['MAIL_SENDER'] = 'yourgmail@gmail.com'
+
+app.config['GROUP_EMAILS'] = {
+    "student": ["student@gmail.com"],
+    "professor": ["professor@gmail.com"]
+}
