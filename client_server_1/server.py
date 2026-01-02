@@ -42,13 +42,13 @@ def encrypt_file(file_path, file_key):
 def hash_user_file(user_file, file_key):
     encrypt_file(user_file, file_key)
     encrypted_file_path = user_file + ".aes"
-    client = ipfshttpclient.connect('/dns/ipfs.infura.io/tcp/5001/https')
+    client = ipfshttpclient.connect("/ip4/127.0.0.1/tcp/5001")
     response = client.add(encrypted_file_path)
     file_hash = response['Hash']
     return file_hash
 
 def retrieve_from_hash(file_hash, file_key):
-    client = ipfshttpclient.connect('/dns/ipfs.infura.io/tcp/5001/https')
+    client = ipfshttpclient.connect("/ip4/127.0.0.1/tcp/5001")
     file_content = client.cat(file_hash)
     file_path = os.path.join(app.config['DOWNLOAD_FOLDER'], file_hash)
     user_file = open(file_path, 'ab+')
@@ -84,12 +84,12 @@ def download():
 @app.route('/add_file', methods=['POST'])
 def add_file():
     
-    is_chain_replaced = blockchain.replace_chain()
+    #is_chain_replaced = blockchain.replace_chain()
 
-    if is_chain_replaced:
-        print('The nodes had different chains so the chain was replaced by the longest one.')
-    else:
-        print('All good. The chain is the largest one.')
+    #if is_chain_replaced:
+    #    print('The nodes had different chains so the chain was replaced by the longest one.')
+    #else:
+    #    print('All good. The chain is the largest one.')
 
     if request.method == 'POST':
         error_flag = True
@@ -131,12 +131,12 @@ def add_file():
 @app.route('/retrieve_file', methods=['POST'])
 def retrieve_file():
 
-    is_chain_replaced = blockchain.replace_chain()
+    #is_chain_replaced = blockchain.replace_chain()
 
-    if is_chain_replaced:
-        print('The nodes had different chains so the chain was replaced by the longest one.')
-    else:
-        print('All good. The chain is the largest one.')
+    #if is_chain_replaced:
+    #    print('The nodes had different chains so the chain was replaced by the longest one.')
+    #else:
+    #    print('All good. The chain is the largest one.')
 
     if request.method == 'POST':
 
