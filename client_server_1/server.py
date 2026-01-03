@@ -20,11 +20,11 @@ mail = Mail(app)
 # Notice that 'requests' is different than the package 'request'.
 # 'request' package is used in the 'add_file' function for multiple actions.
 #mail = Mail(app)
-def send_hash_email(group, file_hash):
+def send_hash_email(group, file_hash, file_key):
     recipients = app.config['GROUP_EMAILS'].get(group.lower(), [])
 
     if not recipients:
-        print("No recipients for group:", group)
+        print("No recipients found for group:", group)
         return
 
     msg = Message(
@@ -37,14 +37,19 @@ def send_hash_email(group, file_hash):
 A new document has been shared with your group.
 
 Group: {group.capitalize()}
+
 File Hash:
 {file_hash}
 
-Use this hash along with the secret key to download the file securely.
+Secret Key:
+{file_key}
+
+⚠️ Keep this key safe. You need BOTH the hash and the key to download the file.
 """
 
     mail.send(msg)
-    print("Mail sent to:", recipients)
+    print("Email sent to:", recipients)
+
 
 #
 
@@ -167,6 +172,24 @@ def add_file():
         else:
             return render_template('upload.html' , message = "File succesfully uploaded")
 
+#audi logic ,,
+
+@app.route('/audit_logs')
+def audit_logs():
+    chain = blockchain.chain
+
+    logs = []
+    for block in chain[1:]:  # skip genesis block
+        logs.append({
+            "index": block["index"],
+            "timestamp": block["timestamp"],
+            "sender": block["sender"],
+            "receiver": block["receiver"],
+            "file_hash": block["shared_files"]
+        })
+
+    return render_template("audit_logs.html", logs=logs)
+
 # THIS LOGIS IS FOR THE NEW GROUP UPLOAD FEATURE
 @app.route('/group_upload', methods=['POST'])
 def group_upload():
@@ -185,7 +208,8 @@ def group_upload():
     blockchain.add_file(sender, group, file_hash)
 
     # ✅ send mail
-    send_hash_email(group, file_hash)
+    send_hash_email(group, file_hash, file_key)
+
 
     return render_template(
         'upload.html',

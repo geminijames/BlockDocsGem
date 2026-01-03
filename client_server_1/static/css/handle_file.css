@@ -88,3 +88,33 @@ h3{
     text-align: center;
     text-transform: uppercase;
 }
+/* Center form perfectly */
+.file-frm {
+    margin: auto;
+    box-sizing: border-box;
+}
+
+/* Better spacing between buttons */
+.send-btn {
+    margin-bottom: 10px;
+}
+
+/* Uniform button height */
+.send-btn,
+.view-chain {
+    height: 45px;
+    line-height: 35px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* File input alignment */
+.file-input input[type="file"] {
+    width: 100%;
+    padding: 6px;
+}
+
+/* Remove extra gap below form */
+.grandParentContaniner {
+    padding-bottom: 40px;
+}

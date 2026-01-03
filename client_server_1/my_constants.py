@@ -1,5 +1,6 @@
 import os
 from flask import Flask
+from pathlib import Path
 
 # ===============================
 # BASE DIRECTORIES (Windows safe)
@@ -7,10 +8,11 @@ from flask import Flask
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
-DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "downloads")
+# User's local Downloads folder (Windows)
+DOWNLOAD_FOLDER = str(Path.home() / "Downloads")
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
+#  0s.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 
 # ===============================
 # FLASK APP CONFIG

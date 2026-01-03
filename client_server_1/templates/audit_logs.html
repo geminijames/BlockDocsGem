@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audit Logs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+</head>
+
+<body class="container mt-5">
+
+<h2 class="text-center mb-4">📜 Blockchain Audit Logs</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="thead-dark">
+        <tr>
+            <th>Block</th>
+            <th>Timestamp</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>File Hash</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.index }}</td>
+            <td>{{ log.timestamp }}</td>
+            <td>{{ log.sender }}</td>
+            <td>{{ log.receiver }}</td>
+            <td style="font-size: 12px">{{ log.file_hash }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('connect_blockchain') }}" class="btn btn-primary">⬅ Back</a>
+
+</body>
+</html>
